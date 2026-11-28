@@ -661,3 +661,44 @@ Run the Android CI workflow and resolve compiler/test failures before expanding 
 - Only then consider PR #15 ready to merge.
 - After CI stabilization, rerun PR #14 against the updated workflow and coordinate PR #12/#13/#14 overlap before any integration.
 - Physical Pixel 6 Gemma download/load/inference, offline operation, RAM, latency, and thermal verification remain release gates.
+
+
+## 2026-11-29 — Forced no-KVM Android Emulator TCG fallback verified
+
+### Repository audit
+- Re-inspected repository metadata, main, recent commits, standalone open issues, open PRs, branch search pagination, PR heads/diffs, reviews, and latest relevant Actions.
+- Main remains `abd66700dd6f7e6f119d84c6cd612aff4c40b71b`. No standalone open issues were returned. Recent main history was inspected; the latest main commit remains the November 11 permissioned local-search commit.
+- Open PRs are #1, #4, #12, #13, #14, and #15. PR #1 and #4 remain open with divergent work and are preserved. PR #6 and #7 are merged; PR #7 is not open as the supplied checkpoint says.
+- Enumerated 17 branch names; the second branch-search page was empty. The connector did not expose raw SHAs for unrelated branch heads. PR #15 head and its exact commit SHA were inspected directly.
+- PR #15 head `8c9907d5c4dfcd7702066c99bd5eba14c2fd04f5` is 5 commits ahead of main, zero behind, and mergeable. No review submissions or inline threads were returned. Its seven-file diff was inspected; no application source, dependencies, permissions, model weights, secrets, or inference runtime changes are present.
+
+### Finding and delivery
+- Earlier run #174 passed the hardware-accelerated emulator path but did not exercise TCG because KVM was accessible.
+- The PR's forced-fallback test temporarily made `/dev/kvm` inaccessible on the ephemeral GitHub runner, then set the Android Emulator 37.3+ TCG opt-in.
+- Shell-policy tests passed for both accessible-device and missing-device decisions.
+- This increment's validation target is actual software-emulator startup, not just the helper's decision logic.
+
+### Exact-head CI verification
+- Run [#176](https://github.com/abdulraheemnohri/NEXORA-AI/actions/runs/46063894301) completed successfully on `8c9907d5c4dfcd7702066c99bd5eba14c2fd04f5`.
+- Debug APK assembly: passed.
+- Android lint: passed.
+- JVM unit tests: passed.
+- KVM diagnostics: passed.
+- Forced KVM-unavailable step: passed.
+- TCG environment-policy test and opt-in: passed.
+- Android Emulator 37.3.10.0 boot and API 35 instrumentation: passed; all 12 tests completed.
+- This is hosted CI emulator verification, not physical Pixel 6 or Gemma inference validation. No local Gradle build was performed in this environment.
+
+### Documentation and files
+- Updated `README.md`, `ROADMAP.md`, `docs/ANDROID_CI.md`, and `docs/DAILY_PROGRESS.md` to record the actual forced-TCG result, replacing the prior pending status.
+- CI helper/workflow files remain: `.github/scripts/set-emulator-tcg-opt-in.sh`, `.github/scripts/test-emulator-tcg-opt-in.sh`, and `.github/workflows/android-ci.yml`.
+
+### Commit / PR
+- PR [#15](https://github.com/abdulraheemnohri/NEXORA-AI/pull/15), branch `fix/android-ci-kvm-fallback`; source commits [cd7d1bb](https://github.com/abdulraheemnohri/NEXORA-AI/commit/cd7d1bb729b564c5f1b91be3ce2f4c0a2d7ab3e6) and [8c9907d](https://github.com/abdulraheemnohri/NEXORA-AI/commit/8c9907d5c4dfcd7702066c99bd5eba14c2fd04f5).
+- The documentation follow-up is being committed on the same focused branch. Its new exact-head CI is the merge gate; PR #15 remains draft until that head validates.
+
+### Security, limitations, and next priority
+- No application dependencies, permissions, model artifacts, secrets, or external inference services were added. No force-push, merge, or branch deletion occurred.
+- The temporary KVM permission change is confined to the disposable GitHub-hosted runner.
+- Real Gemma download/load/inference, offline-after-download, and physical Pixel 6 memory/latency/thermal verification remain release gates.
+- Next priority: finish exact-head validation for the documentation follow-up, merge PR #15 only after successful checks and conflict review, then revalidate PR #14 and coordinate the overlapping PR #12/#13/#14 integration.
