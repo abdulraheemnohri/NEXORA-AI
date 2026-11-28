@@ -38,3 +38,8 @@ The helper is covered by `.github/scripts/test-emulator-tcg-opt-in.sh`, which te
 References:
 - [ReactiveCircus emulator runner implementation](https://github.com/ReactiveCircus/android-emulator-runner/blob/main/src/main.ts) — `auto` checks read/write access to `/dev/kvm`.
 - [ExecuTorch CI change for Emulator 37.3.10.0](https://github.com/pytorch/executorch/commit/a73bcb5ada28292a72e29517aeb83bd0b2396296) — documents the TCG opt-in required when `-accel off` is selected.
+
+
+## Verified no-KVM TCG fallback (2026-11-29)
+
+Exact-head run [#176](https://github.com/abdulraheemnohri/NEXORA-AI/actions/runs/46063894301) on commit `8c9907d5c4dfcd7702066c99bd5eba14c2fd04f5` temporarily made `/dev/kvm` inaccessible on the ephemeral GitHub runner. The workflow exercised the TCG opt-in, booted Android Emulator 37.3.10.0 under software acceleration, and passed all 12 API 35 instrumentation tests. Debug APK assembly, Android lint, JVM tests, KVM diagnostics, the forced-unavailable step, helper-policy tests, and TCG opt-in also passed. This confirms the CI fallback, not physical Pixel 6 behavior or local Gemma inference.
