@@ -702,3 +702,53 @@ Run the Android CI workflow and resolve compiler/test failures before expanding 
 - The temporary KVM permission change is confined to the disposable GitHub-hosted runner.
 - Real Gemma download/load/inference, offline-after-download, and physical Pixel 6 memory/latency/thermal verification remain release gates.
 - Next priority: finish exact-head validation for the documentation follow-up, merge PR #15 only after successful checks and conflict review, then revalidate PR #14 and coordinate the overlapping PR #12/#13/#14 integration.
+
+
+## 2026-11-30 — Keep forced TCG validation out of normal Android CI
+
+### Repository audit
+- Re-read repository metadata, current main, recent commits, standalone open issues, all Git branch refs, open PRs, changed-file lists, PR #15 diff/reviews, and the latest exact-head Actions run before editing.
+- Main remains `abd66700dd6f7e6f119d84c6cd612aff4c40b71b`. The main branch endpoint reports `protected: false` and protection disabled; required branch-protection checks are not assumed.
+- No standalone open issues were returned.
+- Open PRs: #1, #4, #12, #13, #14, and #15. PR #6 and #7 are closed/merged; the supplied checkpoint describing #7 as open is stale.
+- Retrieved all 17 `refs/heads/*` names and exact SHAs. PR #1 and #4 remain open, divergent, and preserved. No branch was deleted.
+- PR #15 prior head `0bc64698c3852551c22978a00c388ee900d70d99` was 9 commits ahead of main, 0 behind, and GitHub reported it mergeable. It had no submitted reviews or inline review threads.
+- PR #12, #13, and #14 have overlapping changes in `NexoraHome.kt`, `NexoraViewModel.kt`, and shared documentation; they remain separate drafts pending coordinated integration.
+
+### Verification checkpoint
+- Exact-head Actions run [#178](https://github.com/abdulraheemnohri/NEXORA-AI/actions/runs/46188056189) completed successfully on prior PR #15 head `0bc64698c3852551c22978a00c388ee900d70d99`.
+- Debug APK assembly, Android lint, JVM unit tests, KVM diagnostics, forced KVM-unavailable simulation, TCG policy/opt-in, Android Emulator startup, and API 35 instrumentation all passed. The instrumentation suite completed 12 tests.
+- Earlier run [#174](https://github.com/abdulraheemnohri/NEXORA-AI/actions/runs/45892179396) validated the hardware-accelerated path; runs #176 and #178 validated forced no-KVM TCG.
+- The current execution environment has no checked-out Android SDK/Gradle workspace; no local Gradle build is claimed. The CI evidence above is GitHub-hosted emulator verification, not physical Pixel 6 verification.
+
+### Finding
+- Reviewing the full PR #15 workflow diff revealed that the step named "Temporarily simulate unavailable KVM" ran unconditionally for every push/PR workflow. It applied `chmod 0000 /dev/kvm` even when hardware acceleration was available. This made the regular workflow deliberately force the slower TCG path, undermining the purpose of `disable-linux-hw-accel: auto` and increasing CI duration/flakiness.
+- The forced no-KVM exercise is valuable regression coverage, but it must not be the default path for every normal CI run.
+
+### Delivered on `fix/android-ci-kvm-fallback`
+- Added a boolean `workflow_dispatch` input `force_tcg`, defaulting to `false`.
+- Guarded the temporary `chmod 0000 /dev/kvm` step so it runs only for an explicit manual dispatch with `force_tcg=true`.
+- Normal push/PR runs now retain KVM availability after best-effort setup. The emulator runner's `auto` mode can use hardware acceleration when accessible; if KVM is genuinely unavailable, the TCG helper still opts in automatically.
+- Updated README, ROADMAP, and Android CI documentation to distinguish routine acceleration behavior from the manual forced-TCG regression path.
+
+### Files changed
+- `.github/workflows/android-ci.yml`
+- `README.md`
+- `ROADMAP.md`
+- `docs/ANDROID_CI.md`
+- `docs/DAILY_PROGRESS.md`
+
+### Security and scope
+- No Android app source, runtime dependency, Android permission, model artifact, network endpoint, or inference behavior changed.
+- The KVM permission mutation remains limited to an explicitly requested manual run on an ephemeral GitHub-hosted runner.
+- No secrets were added. No force-push, merge, or branch deletion occurred.
+
+### Commit / PR and validation
+- PR: [#15](https://github.com/abdulraheemnohri/NEXORA-AI/pull/15), branch `fix/android-ci-kvm-fallback`.
+- Prior head `0bc64698c3852551c22978a00c388ee900d70d99) passed exact-head run #178. The new guarded workflow head requires its own Actions run; it is not yet validated.
+- No local APK, lint, or Gradle test was run in this execution environment.
+
+### Next priority
+- Wait for exact-head CI on the guarded workflow change; verify normal PR mode does not execute the forced-KVM step and still completes API 35 instrumentation.
+- Keep PR #15 draft until that run passes, then review conflicts and merge without rewriting history.
+- Next product release gate remains real Gemma 4 E2B LiteRT-LM download/load/inference, offline behavior, and RAM/latency/thermal measurements on the physical 6 GB Pixel 6.

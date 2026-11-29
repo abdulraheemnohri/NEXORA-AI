@@ -43,3 +43,12 @@ References:
 ## Verified no-KVM TCG fallback (2026-11-29)
 
 Exact-head run [#176](https://github.com/abdulraheemnohri/NEXORA-AI/actions/runs/46063894301) on commit `8c9907d5c4dfcd7702066c99bd5eba14c2fd04f5` temporarily made `/dev/kvm` inaccessible on the ephemeral GitHub runner. The workflow exercised the TCG opt-in, booted Android Emulator 37.3.10.0 under software acceleration, and passed all 12 API 35 instrumentation tests. Debug APK assembly, Android lint, JVM tests, KVM diagnostics, the forced-unavailable step, helper-policy tests, and TCG opt-in also passed. This confirms the CI fallback, not physical Pixel 6 behavior or local Gemma inference.
+
+
+## Forced TCG regression runs are manual-only
+
+Normal push and pull-request runs must not deliberately make `/dev/kvm` inaccessible. The emulator runner's `disable-linux-hw-accel: auto` setting should retain hardware acceleration when KVM is available and select software acceleration only when the runner cannot access KVM. The TCG opt-in helper remains immediately before emulator startup so genuinely unavailable KVM is handled automatically.
+
+To repeat the forced no-KVM regression test, manually dispatch the Android CI workflow on the feature branch and set the boolean input `force_tcg=true`. The guarded step temporarily removes KVM access only on that disposable GitHub-hosted job. The default is `false`; push and pull-request events never enter the forced simulation step.
+
+Runs [#176](https://github.com/abdulraheemnohri/NEXORA-AI/actions/runs/46063894301) and [#178](https://github.com/abdulraheemnohri/NEXORA-AI/actions/runs/46188056189) passed the forced no-KVM path and all 12 API 35 instrumentation tests. Run #174 separately validated the KVM/hardware-accelerated path. These are CI emulator results, not physical Pixel 6 or Gemma inference verification.

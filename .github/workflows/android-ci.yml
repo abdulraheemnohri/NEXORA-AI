@@ -5,6 +5,12 @@ on:
   pull_request:
     branches: [main]
   workflow_dispatch:
+    inputs:
+      force_tcg:
+        description: "Temporarily make KVM inaccessible to validate the software-emulator fallback"
+        required: false
+        default: false
+        type: boolean
 permissions:
   contents: read
 concurrency:
@@ -48,7 +54,10 @@ jobs:
           else
             echo "::warning::/dev/kvm is not exposed; emulator auto mode will select software acceleration and the next step enables the Android Emulator 37.3+ TCG opt-in."
           fi
+      # Keep normal push/PR runs on hardware acceleration when KVM is available.
+      # Force the slower TCG path only on an explicit manual dispatch.
       - name: Temporarily simulate unavailable KVM for TCG fallback validation
+        if: ${{ github.event_name == 'workflow_dispatch' && inputs.force_tcg }}
         run: |
           if [ -c /dev/kvm ]; then
             sudo chmod 0000 /dev/kvm
