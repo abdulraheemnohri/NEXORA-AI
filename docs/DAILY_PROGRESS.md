@@ -745,7 +745,7 @@ Run the Android CI workflow and resolve compiler/test failures before expanding 
 
 ### Commit / PR and validation
 - PR: [#15](https://github.com/abdulraheemnohri/NEXORA-AI/pull/15), branch `fix/android-ci-kvm-fallback`.
-- Prior head `0bc64698c3852551c22978a00c388ee900d70d99) passed exact-head run #178. The new guarded workflow head requires its own Actions run; it is not yet validated.
+- Prior head [`0bc6469`](https://github.com/abdulraheemnohri/NEXORA-AI/commit/0bc64698c3852551c22978a00c388ee900d70d99) passed exact-head run [#178](https://github.com/abdulraheemnohri/NEXORA-AI/actions/runs/46188056189). Follow-up commit [`a0ce53d`](https://github.com/abdulraheemnohri/NEXORA-AI/commit/a0ce53dd191b40025c70f21f6488f56e86966145) makes forced TCG validation manual-only; its exact-head Actions run is pending.
 - No local APK, lint, or Gradle test was run in this execution environment.
 
 ### Next priority
