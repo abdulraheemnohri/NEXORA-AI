@@ -85,3 +85,8 @@ PR [#10](https://github.com/abdulraheemnohri/NEXORA-AI/pull/10) adds downloader 
 
 
 PR [#11](https://github.com/abdulraheemnohri/NEXORA-AI/pull/11) merged into `main` as `abd66700` for permissioned local conversation search. It remains a manually invoked, user-enabled, read-only capability; this does not enable model-generated tool calls or establish physical Pixel 6 verification.
+
+
+## CI status — 2026-12-01
+
+PR [#15](https://github.com/abdulraheemnohri/NEXORA-AI/pull/15) merged into `main` as [`705def5`](https://github.com/abdulraheemnohri/NEXORA-AI/commit/705def5d31941520047543f2bf95b9a5887cb6bc). Exact-head run [#180](https://github.com/abdulraheemnohri/NEXORA-AI/actions/runs/46305914958) passed debug APK assembly, Android lint, JVM unit tests, KVM policy checks, and API 35 instrumentation. Main post-merge CI run [#46511376395](https://github.com/abdulraheemnohri/NEXORA-AI/actions/runs/46511376395) is still running; this is not yet a post-merge green-main claim. The no-KVM TCG path was previously verified in run #176; routine push/PR runs now keep forced TCG testing manual-only.
