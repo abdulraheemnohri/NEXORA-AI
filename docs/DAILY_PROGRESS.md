@@ -545,3 +545,210 @@ Run the Android CI workflow and resolve compiler/test failures before expanding 
 - Review the exact-head CI results and fix any compile, lint, JVM, or emulator instrumentation failures from their logs.
 - Add a concrete user-reviewed side-effect tool only after a separate approval UI and exact-argument confirmation tests exist.
 - Continue the physical Pixel 6 gates for live Gemma download/load/inference, offline operation, memory, latency, and thermal behavior.
+
+
+## 2026-11-26 — Android CI KVM fallback and runner diagnostics
+
+### Repository audit
+- Re-inspected current main, recent commits, standalone open issues, open PRs, all branch heads, and recent Actions before editing.
+- Main remains `abd66700dd6f7e6f119d84c6cd612aff4c40b71b`; no standalone open issues were returned.
+- Open PRs: #1, #4, #12, #13, and #14. PR #1/#4 remain divergent and preserved. PR #12 and #13 are drafts; PR #14 is a draft and mergeable, but its exact-head run #172 failed at KVM preflight after APK assembly, lint, and JVM tests passed. No PR was merged or branch deleted.
+- PR #6 and #7 are merged; PR #7's current state is closed/merged, so the supplied open-PR checkpoint is outdated.
+- Enumerated all 16 branch heads; no force-push or branch deletion occurred.
+
+### Delivered on `fix/android-ci-kvm-fallback`
+- KVM setup now logs device presence and access without making a runner KVM permission failure a hard job failure.
+- When `/dev/kvm` exists, the step applies a best-effort permission update and prints diagnostics; absent/inaccessible KVM emits a warning.
+- `reactivecircus/android-emulator-runner@v2` is configured with `disable-linux-hw-accel: auto`, so the action's own access check chooses hardware acceleration when accessible and software acceleration otherwise.
+- The emulator boot timeout is raised to 900 seconds to allow a slower software-accelerated boot.
+- Added `docs/ANDROID_CI.md` explaining the gate, fallback, and troubleshooting.
+- Corrected the README's stale PR #11 status and linked Android CI documentation.
+- Updated the roadmap to mark this CI fallback proposal as pending validation.
+
+### Files
+- `.github/workflows/android-ci.yml`
+- `README.md`
+- `ROADMAP.md`
+- `docs/ANDROID_CI.md`
+- `docs/DAILY_PROGRESS.md`
+
+### Verification and blockers
+- Source audit: completed. The official ReactiveCircus action source confirms `disable-linux-hw-accel: auto` performs a read/write access check on `/dev/kvm` and selects software acceleration when that check fails.
+- Run #172: debug APK assembly, Android lint, and JVM tests passed; KVM preflight failed despite `/dev/kvm` showing mode `0666`; instrumentation was skipped. This failure is the reason for the increment.
+- Main run #109 remains failed with its build job reported queued; no application compilation failure was established.
+- No local Gradle/Android SDK build was run in this environment. The new workflow change is not yet CI-verified; PR #15 is the validation gate.
+- No app source, dependency, permission, model artifact, or inference runtime changed. No secret-like content was added.
+
+### Commit / PR
+- Base: `abd66700dd6f7e6f119d84c6cd612aff4c40b71b`.
+- Branch: `fix/android-ci-kvm-fallback`.
+- Draft PR #15: created for review and exact-head CI. Do not merge until the CI fallback and API 35 instrumentation pass.
+
+### Next priority
+- Complete PR #15 exact-head CI and confirm API 35 instrumentation can boot using KVM or software fallback.
+- Once PR #15 is merged, rerun exact-head CI for PR #14 and review its overlap with PR #12/#13 before integration.
+- Physical Pixel 6 Gemma download/load/inference, offline behavior, RAM, latency, and thermal validation remain release gates.
+
+
+## 2026-11-27 — Android CI fallback verified
+
+### Repository checkpoint
+- Re-inspected main, recent commits, open issues, open PRs, branch enumeration, and latest Actions before this merge decision.
+- Main remained at `abd66700dd6f7e6f119d84c6cd612aff4c40b71b`; no standalone open issues were returned. The main commit list returned no newer main commit than November 11.
+- Open PRs at the checkpoint: #1, #4, #12, #13, #14, and #15. PR #1 and #4 remain divergent and preserved; #12, #13, and #14 remain draft workstreams. PR #6 and #7 are merged. All 16 branch names were enumerated; this connector exposes branch names but not the raw ref SHA for non-PR branches.
+- PR #15 was mergeable against main and had no review submissions or inline review threads. The diff was reviewed: workflow fallback plus README, ROADMAP, daily-progress, and CI documentation; no app source, dependencies, permissions, model artifacts, secrets, or inference runtime changes.
+
+### Verification
+- Exact-head GitHub Actions run [#173](https://github.com/abdulraheemnohri/NEXORA-AI/actions/runs/45699655051) completed successfully on head `194196c8d42da48e36c1edf45596f6226824678e`.
+- Debug APK assembly, Android lint, JVM unit tests, KVM diagnostics, emulator boot, and API 35 instrumentation all passed.
+- The logs confirmed `/dev/kvm` was accessible and `disable-linux-hw-accel: auto` selected hardware acceleration (the emulator action reported hardware acceleration not disabled).
+- Instrumentation log: `Starting 12 tests` and `Finished 12 tests`; Gradle reported `BUILD SUCCESSFUL`.
+- This is CI emulator verification, not physical Pixel 6 testing. No local Gradle build was performed in this environment.
+- Previous run [#172](https://github.com/abdulraheemnohri/NEXORA-AI/actions/runs/45480889644) on PR #14 failed at its hard KVM preflight after APK, lint, and JVM tests passed. Run #173 validates the fallback workflow branch; it does not validate PR #14's current head.
+
+### Decision
+- PR #15's exact-head CI and conflict review are complete; it is ready for merge.
+- No force-push or branch deletion occurred. PR #1 and #4 remain preserved.
+- Real Gemma download/load/inference, offline operation, and physical Pixel 6 RAM/latency/thermal verification remain release gates.
+
+
+## 2026-11-28 — Android Emulator 37.3+ TCG fallback hardening
+
+### Repository audit
+- Re-inspected repository metadata, current main, open standalone issues, recent commits, open PRs, every branch ref SHA, and exact-head Actions before editing.
+- Main remains `abd66700dd6f7e6f119d84c6cd612aff4c40b71b`; no standalone open issues were returned.
+- Open PRs: #1, #4, #12, #13, #14, and #15. PR #1 and #4 remain open and their divergent branches are preserved. PR #6 and #7 are merged; the supplied checkpoint that PR #7 is open is stale.
+- Enumerated all 17 branch heads and retrieved each exact ref SHA. No branch was deleted and no force-push was used.
+- PR #15 head before this increment was `ab973b6bce1164e11f7acb06612a8bf42c7756e2`; it was mergeable, had no review submissions or inline review threads, and exact-head run #174 was successful.
+- Main branch protection could not be read because the GitHub App integration returned HTTP 403 for the protection endpoint. The branch listing reports `protected: false` for main; no protection assumptions are made.
+
+### New finding
+- Inspected exact-head run [#174](https://github.com/abdulraheemnohri/NEXORA-AI/actions/runs/45892179396) logs. It ran Android Emulator `37.3.10.0`, found `/dev/kvm` readable/writable, selected hardware acceleration, booted, and completed all 12 API 35 instrumentation tests.
+- Important correction: run #174 did **not** exercise the no-KVM software fallback because KVM was available.
+- The ReactiveCircus action source confirms `disable-linux-hw-accel: auto` selects `-accel off` when KVM is inaccessible. A recent ExecuTorch CI change reports that Emulator 37.3.10.0 rejects `-accel off` unless `ANDROID_I_WANT_MY_TCG=yes` is set. References: [action source](https://github.com/ReactiveCircus/android-emulator-runner/blob/main/src/main.ts) and [ExecuTorch CI fix](https://github.com/pytorch/executorch/commit/a73bcb5ada28292a72e29517aeb83bd0b2396296).
+
+### Delivered on `fix/android-ci-kvm-fallback`
+- Added `.github/scripts/set-emulator-tcg-opt-in.sh`. It exports `ANDROID_I_WANT_MY_TCG=yes` to `GITHUB_ENV` only when the KVM character device is missing or unreadable/unwritable.
+- Added `.github/scripts/test-emulator-tcg-opt-in.sh` to exercise both the accessible-character-device and missing-device decisions.
+- Added udev settle before the KVM permission check and wired the policy test/helper into Android CI before emulator startup.
+- Updated README, ROADMAP, and Android CI documentation to distinguish a passing KVM-enabled run from an unverified no-KVM TCG boot.
+- Local shell verification: helper policy tests passed using `/dev/null` as an accessible character device and a missing path as the no-KVM case. This does not simulate an actual emulator boot.
+
+### Files
+- `.github/workflows/android-ci.yml`
+- `.github/scripts/set-emulator-tcg-opt-in.sh` (new)
+- `.github/scripts/test-emulator-tcg-opt-in.sh` (new)
+- `README.md`
+- `ROADMAP.md`
+- `docs/ANDROID_CI.md`
+- `docs/DAILY_PROGRESS.md`
+
+### Verification and limitations
+- Previous exact-head run [#174](https://github.com/abdulraheemnohri/NEXORA-AI/actions/runs/45892179396) passed debug APK assembly, Android lint, JVM tests, KVM diagnostics, emulator boot, and 12 API 35 instrumentation tests. It used KVM hardware acceleration.
+- Local helper tests passed. No Gradle build was run locally; the current source changes are awaiting exact-head CI.
+- No no-KVM TCG emulator boot is claimed. The next CI run must exercise the new helper and the regular hardware-available path; a separate forced-TCG run is still needed to verify actual software boot.
+- No app source, dependencies, Android permissions, model weights, LiteRT-LM integration, or cloud services were changed. No secrets were introduced.
+- No real Gemma inference, offline-after-download, or physical Pixel 6 verification was performed.
+- PR #15 remains draft and unmerged pending exact-head CI and a no-KVM TCG boot verification. PR #1 and #4 remain preserved.
+
+### Commit / PR
+- PR: [#15](https://github.com/abdulraheemnohri/NEXORA-AI/pull/15).
+- Existing branch: `fix/android-ci-kvm-fallback`.
+- This commit is appended with a non-force fast-forward update guarded by the previously inspected head SHA.
+
+### Next priority
+- Verify an actual Android Emulator 37.3.10.0 TCG boot when KVM is inaccessible, with `ANDROID_I_WANT_MY_TCG=yes`, then rerun exact-head CI.
+- Only then consider PR #15 ready to merge.
+- After CI stabilization, rerun PR #14 against the updated workflow and coordinate PR #12/#13/#14 overlap before any integration.
+- Physical Pixel 6 Gemma download/load/inference, offline operation, RAM, latency, and thermal verification remain release gates.
+
+
+## 2026-11-29 — Forced no-KVM Android Emulator TCG fallback verified
+
+### Repository audit
+- Re-inspected repository metadata, main, recent commits, standalone open issues, open PRs, branch search pagination, PR heads/diffs, reviews, and latest relevant Actions.
+- Main remains `abd66700dd6f7e6f119d84c6cd612aff4c40b71b`. No standalone open issues were returned. Recent main history was inspected; the latest main commit remains the November 11 permissioned local-search commit.
+- Open PRs are #1, #4, #12, #13, #14, and #15. PR #1 and #4 remain open with divergent work and are preserved. PR #6 and #7 are merged; PR #7 is not open as the supplied checkpoint says.
+- Enumerated 17 branch names; the second branch-search page was empty. The connector did not expose raw SHAs for unrelated branch heads. PR #15 head and its exact commit SHA were inspected directly.
+- PR #15 head `8c9907d5c4dfcd7702066c99bd5eba14c2fd04f5` is 5 commits ahead of main, zero behind, and mergeable. No review submissions or inline threads were returned. Its seven-file diff was inspected; no application source, dependencies, permissions, model weights, secrets, or inference runtime changes are present.
+
+### Finding and delivery
+- Earlier run #174 passed the hardware-accelerated emulator path but did not exercise TCG because KVM was accessible.
+- The PR's forced-fallback test temporarily made `/dev/kvm` inaccessible on the ephemeral GitHub runner, then set the Android Emulator 37.3+ TCG opt-in.
+- Shell-policy tests passed for both accessible-device and missing-device decisions.
+- This increment's validation target is actual software-emulator startup, not just the helper's decision logic.
+
+### Exact-head CI verification
+- Run [#176](https://github.com/abdulraheemnohri/NEXORA-AI/actions/runs/46063894301) completed successfully on `8c9907d5c4dfcd7702066c99bd5eba14c2fd04f5`.
+- Debug APK assembly: passed.
+- Android lint: passed.
+- JVM unit tests: passed.
+- KVM diagnostics: passed.
+- Forced KVM-unavailable step: passed.
+- TCG environment-policy test and opt-in: passed.
+- Android Emulator 37.3.10.0 boot and API 35 instrumentation: passed; all 12 tests completed.
+- This is hosted CI emulator verification, not physical Pixel 6 or Gemma inference validation. No local Gradle build was performed in this environment.
+
+### Documentation and files
+- Updated `README.md`, `ROADMAP.md`, `docs/ANDROID_CI.md`, and `docs/DAILY_PROGRESS.md` to record the actual forced-TCG result, replacing the prior pending status.
+- CI helper/workflow files remain: `.github/scripts/set-emulator-tcg-opt-in.sh`, `.github/scripts/test-emulator-tcg-opt-in.sh`, and `.github/workflows/android-ci.yml`.
+
+### Commit / PR
+- PR [#15](https://github.com/abdulraheemnohri/NEXORA-AI/pull/15), branch `fix/android-ci-kvm-fallback`; source commits [cd7d1bb](https://github.com/abdulraheemnohri/NEXORA-AI/commit/cd7d1bb729b564c5f1b91be3ce2f4c0a2d7ab3e6) and [8c9907d](https://github.com/abdulraheemnohri/NEXORA-AI/commit/8c9907d5c4dfcd7702066c99bd5eba14c2fd04f5).
+- The documentation follow-up is being committed on the same focused branch. Its new exact-head CI is the merge gate; PR #15 remains draft until that head validates.
+
+### Security, limitations, and next priority
+- No application dependencies, permissions, model artifacts, secrets, or external inference services were added. No force-push, merge, or branch deletion occurred.
+- The temporary KVM permission change is confined to the disposable GitHub-hosted runner.
+- Real Gemma download/load/inference, offline-after-download, and physical Pixel 6 memory/latency/thermal verification remain release gates.
+- Next priority: finish exact-head validation for the documentation follow-up, merge PR #15 only after successful checks and conflict review, then revalidate PR #14 and coordinate the overlapping PR #12/#13/#14 integration.
+
+
+## 2026-11-30 — Keep forced TCG validation out of normal Android CI
+
+### Repository audit
+- Re-read repository metadata, current main, recent commits, standalone open issues, all Git branch refs, open PRs, changed-file lists, PR #15 diff/reviews, and the latest exact-head Actions run before editing.
+- Main remains `abd66700dd6f7e6f119d84c6cd612aff4c40b71b`. The main branch endpoint reports `protected: false` and protection disabled; required branch-protection checks are not assumed.
+- No standalone open issues were returned.
+- Open PRs: #1, #4, #12, #13, #14, and #15. PR #6 and #7 are closed/merged; the supplied checkpoint describing #7 as open is stale.
+- Retrieved all 17 `refs/heads/*` names and exact SHAs. PR #1 and #4 remain open, divergent, and preserved. No branch was deleted.
+- PR #15 prior head `0bc64698c3852551c22978a00c388ee900d70d99` was 9 commits ahead of main, 0 behind, and GitHub reported it mergeable. It had no submitted reviews or inline review threads.
+- PR #12, #13, and #14 have overlapping changes in `NexoraHome.kt`, `NexoraViewModel.kt`, and shared documentation; they remain separate drafts pending coordinated integration.
+
+### Verification checkpoint
+- Exact-head Actions run [#178](https://github.com/abdulraheemnohri/NEXORA-AI/actions/runs/46188056189) completed successfully on prior PR #15 head `0bc64698c3852551c22978a00c388ee900d70d99`.
+- Debug APK assembly, Android lint, JVM unit tests, KVM diagnostics, forced KVM-unavailable simulation, TCG policy/opt-in, Android Emulator startup, and API 35 instrumentation all passed. The instrumentation suite completed 12 tests.
+- Earlier run [#174](https://github.com/abdulraheemnohri/NEXORA-AI/actions/runs/45892179396) validated the hardware-accelerated path; runs #176 and #178 validated forced no-KVM TCG.
+- The current execution environment has no checked-out Android SDK/Gradle workspace; no local Gradle build is claimed. The CI evidence above is GitHub-hosted emulator verification, not physical Pixel 6 verification.
+
+### Finding
+- Reviewing the full PR #15 workflow diff revealed that the step named "Temporarily simulate unavailable KVM" ran unconditionally for every push/PR workflow. It applied `chmod 0000 /dev/kvm` even when hardware acceleration was available. This made the regular workflow deliberately force the slower TCG path, undermining the purpose of `disable-linux-hw-accel: auto` and increasing CI duration/flakiness.
+- The forced no-KVM exercise is valuable regression coverage, but it must not be the default path for every normal CI run.
+
+### Delivered on `fix/android-ci-kvm-fallback`
+- Added a boolean `workflow_dispatch` input `force_tcg`, defaulting to `false`.
+- Guarded the temporary `chmod 0000 /dev/kvm` step so it runs only for an explicit manual dispatch with `force_tcg=true`.
+- Normal push/PR runs now retain KVM availability after best-effort setup. The emulator runner's `auto` mode can use hardware acceleration when accessible; if KVM is genuinely unavailable, the TCG helper still opts in automatically.
+- Updated README, ROADMAP, and Android CI documentation to distinguish routine acceleration behavior from the manual forced-TCG regression path.
+
+### Files changed
+- `.github/workflows/android-ci.yml`
+- `README.md`
+- `ROADMAP.md`
+- `docs/ANDROID_CI.md`
+- `docs/DAILY_PROGRESS.md`
+
+### Security and scope
+- No Android app source, runtime dependency, Android permission, model artifact, network endpoint, or inference behavior changed.
+- The KVM permission mutation remains limited to an explicitly requested manual run on an ephemeral GitHub-hosted runner.
+- No secrets were added. No force-push, merge, or branch deletion occurred.
+
+### Commit / PR and validation
+- PR: [#15](https://github.com/abdulraheemnohri/NEXORA-AI/pull/15), branch `fix/android-ci-kvm-fallback`.
+- Prior head [`0bc6469`](https://github.com/abdulraheemnohri/NEXORA-AI/commit/0bc64698c3852551c22978a00c388ee900d70d99) passed exact-head run [#178](https://github.com/abdulraheemnohri/NEXORA-AI/actions/runs/46188056189). Follow-up commit [`a0ce53d`](https://github.com/abdulraheemnohri/NEXORA-AI/commit/a0ce53dd191b40025c70f21f6488f56e86966145) makes forced TCG validation manual-only; its exact-head Actions run is pending.
+- No local APK, lint, or Gradle test was run in this execution environment.
+
+### Next priority
+- Wait for exact-head CI on the guarded workflow change; verify normal PR mode does not execute the forced-KVM step and still completes API 35 instrumentation.
+- Keep PR #15 draft until that run passes, then review conflicts and merge without rewriting history.
+- Next product release gate remains real Gemma 4 E2B LiteRT-LM download/load/inference, offline behavior, and RAM/latency/thermal measurements on the physical 6 GB Pixel 6.
