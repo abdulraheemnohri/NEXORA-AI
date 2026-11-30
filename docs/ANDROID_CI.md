@@ -52,3 +52,8 @@ Normal push and pull-request runs must not deliberately make `/dev/kvm` inaccess
 To repeat the forced no-KVM regression test, manually dispatch the Android CI workflow on the feature branch and set the boolean input `force_tcg=true`. The guarded step temporarily removes KVM access only on that disposable GitHub-hosted job. The default is `false`; push and pull-request events never enter the forced simulation step.
 
 Runs [#176](https://github.com/abdulraheemnohri/NEXORA-AI/actions/runs/46063894301) and [#178](https://github.com/abdulraheemnohri/NEXORA-AI/actions/runs/46188056189) passed the forced no-KVM path and all 12 API 35 instrumentation tests. Run #174 separately validated the KVM/hardware-accelerated path. These are CI emulator results, not physical Pixel 6 or Gemma inference verification.
+
+
+## Merge checkpoint — 2026-12-01
+
+PR [#15](https://github.com/abdulraheemnohri/NEXORA-AI/pull/15) is merged as [`705def5`](https://github.com/abdulraheemnohri/NEXORA-AI/commit/705def5d31941520047543f2bf95b9a5887cb6bc). Exact-head run [#180](https://github.com/abdulraheemnohri/NEXORA-AI/actions/runs/46305914958) passed the normal KVM-capable path, shell policy checks, and all configured API 35 instrumentation. Forced no-KVM TCG boot remains a manual regression test; run #176 previously passed it. Post-merge main CI [#46511376395](https://github.com/abdulraheemnohri/NEXORA-AI/actions/runs/46511376395) is in progress.
