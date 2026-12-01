@@ -94,3 +94,6 @@ PR [#15](https://github.com/abdulraheemnohri/NEXORA-AI/pull/15) merged into `mai
 
 ### PR #14 CI revalidation checkpoint (2026-12-02)
 The Knowledge Vault branch `feat/local-knowledge-ingestion` now carries the same KVM/TCG-resilient workflow and helper scripts as main. The local shell policy test passed, but a new exact-head Actions run was not observed; this port is not yet emulator/instrumentation verified. PR #14 remains draft and mergeable=false.
+
+
+The latest documentation follow-up includes the December 2 audit and PR #14 CI-fallback port status. Run #184 passed on the prior docs head `31a78800`; the current docs head still requires exact-head CI before merge.
