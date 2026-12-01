@@ -57,3 +57,8 @@ Runs [#176](https://github.com/abdulraheemnohri/NEXORA-AI/actions/runs/460638943
 ## Merge checkpoint — 2026-12-01
 
 PR [#15](https://github.com/abdulraheemnohri/NEXORA-AI/pull/15) is merged as [`705def5`](https://github.com/abdulraheemnohri/NEXORA-AI/commit/705def5d31941520047543f2bf95b9a5887cb6bc). Exact-head run [#180](https://github.com/abdulraheemnohri/NEXORA-AI/actions/runs/46305914958) passed the normal KVM-capable path, shell policy checks, and all configured API 35 instrumentation. Forced no-KVM TCG boot remains a manual regression test; run #176 previously passed it. Post-merge main CI [#46511376395](https://github.com/abdulraheemnohri/NEXORA-AI/actions/runs/46511376395) completed successfully, including APK assembly, lint, JVM tests, KVM/TCG policy checks, emulator boot, and API 35 instrumentation.
+
+
+## PR #14 branch CI port — 2026-12-02
+
+The Knowledge Vault PR branch `feat/local-knowledge-ingestion` (`7789b9ec`) now has the main KVM/TCG-resilient workflow and both helper scripts ported from main commit `705def5`. The helper policy was locally exercised with an accessible character device and a missing KVM path; both decisions passed. This does not validate Android Emulator boot or instrumentation on the PR branch. No exact-head Actions run was observed for the new PR #14 head, so keep it draft. The branch is 61 commits ahead and 1 behind main and GitHub reports mergeable=false; no history rewrite or merge was attempted.
