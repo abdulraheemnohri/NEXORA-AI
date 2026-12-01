@@ -29,3 +29,6 @@
 5. Measure Pixel 6 peak memory, sustained CPU, latency, and thermal behavior over long sessions.
 6. Complete security review and tests before registering any agent tool; every destructive or external side effect must require explicit user approval.
 7. Any Compiled Model API feature must pass source parity, task-level correctness, accelerator residency, and lifecycle/memory checks before UI release.
+
+
+PR #14's Knowledge Vault branch has the KVM/TCG-resilient workflow and helper scripts ported from main. Local helper-policy testing passed; exact-head CI is not yet observed, and PR #14 remains draft/unmergeable pending CI and conflict review.
