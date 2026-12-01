@@ -806,3 +806,10 @@ Run the Android CI workflow and resolve compiler/test failures before expanding 
 - Revalidate PR #14's Knowledge Vault source and instrumentation on the current KVM/TCG-resilient CI workflow without rewriting its branch or losing unique commits; then review integration conflicts against main.
 - Continue coordinated integration planning for PR #12 and #13 and keep PR #1/#4 preserved.
 - Physical Pixel 6 Gemma 4 E2B LiteRT-LM inference and offline/performance verification remain release gates.
+
+
+### Follow-up: PR #14 CI fallback port (2026-12-02)
+- Ported main's KVM/TCG-resilient workflow and the two helper scripts onto `feat/local-knowledge-ingestion`, preserving the existing Knowledge Vault commits. Source head: `7789b9ec5c36288f207979c4191fa18dfa3deea4`.
+- Local shell policy test passed for accessible character-device and missing-KVM decisions. This is helper-level validation only; it is not emulator boot or instrumentation.
+- GitHub Actions did not expose a new exact-head run for PR #14 after the port. The branch remains draft, 61 commits ahead/1 behind main, and mergeable=false. No merge or force-push was attempted.
+- PR #14's body records the port, local test, and CI limitation. Next action is to obtain exact-head CI and then review merge conflicts before integration.
