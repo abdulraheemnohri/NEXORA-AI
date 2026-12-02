@@ -29,3 +29,10 @@
 5. Measure Pixel 6 peak memory, sustained CPU, latency, and thermal behavior over long sessions.
 6. Complete security review and tests before registering any agent tool; every destructive or external side effect must require explicit user approval.
 7. Any Compiled Model API feature must pass source parity, task-level correctness, accelerator residency, and lifecycle/memory checks before UI release.
+
+
+## CI / integration checkpoint — 2026-12-03
+
+PR #16 documentation update merged into main as [`780eed4`](https://github.com/abdulraheemnohri/NEXORA-AI/commit/780eed40722c92833d1a3900409af735b645fc93) after exact-head run [#187](https://github.com/abdulraheemnohri/NEXORA-AI/actions/runs/46738419717) passed. Main's last completed CI [#181](https://github.com/abdulraheemnohri/NEXORA-AI/actions/runs/46511376395) passed on prior main head 705def5; post-merge CI for 780eed4 remains to be observed.
+
+PR #14's KVM/TCG helper port is present at inspected head 7789b9ec, but no exact-head workflow was returned for that commit. The branch remains draft and mergeable=false; earlier KVM-preflight failures predate the fallback port. Next gate is exact-head emulator/instrumentation CI, then a conflict-reviewed non-force integration with current main. Physical Pixel 6 Gemma inference/offline/performance remains unverified.
