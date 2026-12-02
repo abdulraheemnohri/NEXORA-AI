@@ -752,3 +752,64 @@ Run the Android CI workflow and resolve compiler/test failures before expanding 
 - Wait for exact-head CI on the guarded workflow change; verify normal PR mode does not execute the forced-KVM step and still completes API 35 instrumentation.
 - Keep PR #15 draft until that run passes, then review conflicts and merge without rewriting history.
 - Next product release gate remains real Gemma 4 E2B LiteRT-LM download/load/inference, offline behavior, and RAM/latency/thermal measurements on the physical 6 GB Pixel 6.
+
+
+## 2026-12-01 — Merge validated KVM/TCG fallback
+
+### Repository audit
+- Inspected `main`, recent commits, open standalone issues, open PRs, all 17 branch heads with SHAs, and the latest relevant Actions runs before editing.
+- Main before integration: `abd66700dd6f7e6f119d84c6cd612aff4c40b71b`; open standalone issues: none.
+- Open PRs at audit: #1, #4, #12, #13, #14, and #15. PR #1 and #4 remain preserved. PR #6 and #7 are merged; PR #7 is not open.
+- PR #15 head `e33bc59281d6b9a0af2d578c750e38f6ca205fb9` was mergeable, with no review submissions or inline threads. Exact-head run #180 passed.
+
+### Delivered and merged
+- Merged PR [#15](https://github.com/abdulraheemnohri/NEXORA-AI/pull/15) by squash as [`705def5`](https://github.com/abdulraheemnohri/NEXORA-AI/commit/705def5d31941520047543f2bf95b9a5887cb6bc).
+- KVM setup is best-effort, hardware acceleration remains automatic for normal runs, and the Android Emulator 37.3+ TCG opt-in is enabled only when KVM is unavailable.
+- Forced no-KVM TCG regression is manual-only via `workflow_dispatch` input `force_tcg=true`; regular PR/push events do not chmod KVM to `0000`.
+- The forced no-KVM run #176 previously booted Android Emulator 37.3.10.0 under TCG and passed all 12 API 35 instrumentation tests. Run #180 on the final PR head also passed APK assembly, lint, JVM tests, KVM checks, and instrumentation.
+
+### Main and verification status
+- Main now points to `705def5`.
+- Post-merge main run [#46511376395](https://github.com/abdulraheemnohri/NEXORA-AI/actions/runs/46511376395) completed successfully; APK assembly, Android lint, JVM tests, KVM/TCG policy, emulator boot, and API 35 instrumentation passed.
+- No local Gradle build was run. The passed build, lint, JVM, and instrumentation checks are GitHub Actions results.
+- No real Gemma inference, offline-after-download, or physical Pixel 6 verification is claimed.
+- No application code, model weights, Android permissions, dependencies, secrets, or external inference services were introduced by this CI increment.
+- PR #15's feature branch remains because branch deletion is not exposed by the available GitHub connector. It is merged and has no unique unmerged work; cleanup was not attempted.
+
+### Next priority
+- Reconcile integration and CI for PRs #12 (approved local notes), #13 (MAS-X foundation), and #14 (knowledge vault), avoiding overlapping Compose/ViewModel and documentation changes.
+- Then prioritize physical Pixel 6 Gemma 4 E2B download/load/inference, offline behavior, and RAM/latency/thermal measurements.
+
+
+## 2026-12-02 — Repository audit and CI documentation reconciliation
+
+### Repository audit
+- Current main: `705def5d31941520047543f2bf95b9a5887cb6bc`; recent main commit history and current README/ROADMAP/CI/progress were inspected.
+- Open standalone issues: none.
+- Open PRs: #1, #4, #12, #13, #14, and #16. PR #1 and #4 remain draft and preserved. PR #15 is merged; PR #6 and #7 are merged.
+- All 18 branch refs and their exact head SHAs were retrieved from the GitHub branches endpoint. Main is reported unprotected. No branch was deleted or rewritten.
+- Branch heads (short): build/gradle-wrapper-8.13 `17cea761`; docs/ci-fallback-merge-2026-12-01 `0735dfd4`; docs/record-2026-11-10-engineering `f4a6e401`; docs/record-gradle-wrapper-merge `f8fae1c1`; feat/approved-local-notes `46a95f30`; feat/local-knowledge-ingestion `695df343`; feat/local-knowledge-vault `ece0de6d`; feat/masx-core-foundation `f9b5ce9f`; feat/permissioned-local-search `6547f56d`; feature/chat-history-replay `6f1397d0`; fix/android-ci-kvm-fallback `e33bc592`; fix/android-ci-stable-ubuntu-runner `1be94f32`; fix/litertlm-native-callback-lifecycle `43df68b7`; fix/main-ci-kotlin-compiler-options `3f69ed7f`; integration/chat-history-wrapper-main `a7d0eff3`; integration/local-conversation-history `16bce03e`; main `705def5d`; test/gemma-model-downloader-integrity `575b0c83`.
+
+### CI verification
+- Main post-merge run [#181](https://github.com/abdulraheemnohri/NEXORA-AI/actions/runs/46511376395) completed successfully: debug APK, lint, JVM tests, KVM/TCG checks, emulator boot, and API 35 instrumentation passed.
+- Documentation PR [#16](https://github.com/abdulraheemnohri/NEXORA-AI/pull/16) exact-head run [#182](https://github.com/abdulraheemnohri/NEXORA-AI/actions/runs/46511564951) passed all configured jobs. The four-file documentation diff was reviewed; no review threads were present and GitHub reported the PR mergeable.
+- PR #12 exact-head run #112 was cancelled; PR #13 exact-head run #143 passed; PR #14 exact-head run #172 failed at its old hard KVM preflight after APK assembly, lint, and JVM tests passed. PR #14 is 58 commits ahead and 1 behind main; it remains unmerged and mergeable=false.
+- PR #16 docs were corrected to reflect the successful post-merge main run #181 instead of saying it was in progress. Exact-head CI for this documentation correction is required before merge.
+
+### Scope and limitations
+- Documentation only; no Android application source, runtime dependency, permission, model artifact, inference runtime, or cloud service was changed.
+- No local Gradle build was run. CI results are GitHub Actions, not physical Pixel 6 verification.
+- Real Gemma inference, offline-after-download, and Pixel 6 RAM/latency/thermal measurements remain unverified.
+- Branch deletion is not exposed by the available connector; merged PR #15 branch cleanup was not attempted.
+
+### Next priority
+- Revalidate PR #14's Knowledge Vault source and instrumentation on the current KVM/TCG-resilient CI workflow without rewriting its branch or losing unique commits; then review integration conflicts against main.
+- Continue coordinated integration planning for PR #12 and #13 and keep PR #1/#4 preserved.
+- Physical Pixel 6 Gemma 4 E2B LiteRT-LM inference and offline/performance verification remain release gates.
+
+
+### Follow-up: PR #14 CI fallback port (2026-12-02)
+- Ported main's KVM/TCG-resilient workflow and the two helper scripts onto `feat/local-knowledge-ingestion`, preserving the existing Knowledge Vault commits. Source head: `7789b9ec5c36288f207979c4191fa18dfa3deea4`.
+- Local shell policy test passed for accessible character-device and missing-KVM decisions. This is helper-level validation only; it is not emulator boot or instrumentation.
+- GitHub Actions did not expose a new exact-head run for PR #14 after the port. The branch remains draft, 61 commits ahead/1 behind main, and mergeable=false. No merge or force-push was attempted.
+- PR #14's body records the port, local test, and CI limitation. Next action is to obtain exact-head CI and then review merge conflicts before integration.

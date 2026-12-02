@@ -85,3 +85,15 @@ PR [#10](https://github.com/abdulraheemnohri/NEXORA-AI/pull/10) adds downloader 
 
 
 PR [#11](https://github.com/abdulraheemnohri/NEXORA-AI/pull/11) merged into `main` as `abd66700` for permissioned local conversation search. It remains a manually invoked, user-enabled, read-only capability; this does not enable model-generated tool calls or establish physical Pixel 6 verification.
+
+
+## CI status — 2026-12-01
+
+PR [#15](https://github.com/abdulraheemnohri/NEXORA-AI/pull/15) merged into `main` as [`705def5`](https://github.com/abdulraheemnohri/NEXORA-AI/commit/705def5d31941520047543f2bf95b9a5887cb6bc). Exact-head run [#180](https://github.com/abdulraheemnohri/NEXORA-AI/actions/runs/46305914958) passed debug APK assembly, Android lint, JVM unit tests, KVM policy checks, and API 35 instrumentation. Post-merge main run [#46511376395](https://github.com/abdulraheemnohri/NEXORA-AI/actions/runs/46511376395) completed successfully: debug APK assembly, Android lint, JVM unit tests, KVM diagnostics, TCG policy checks, emulator boot, and API 35 instrumentation passed. The no-KVM TCG path was previously verified in run #176; routine push/PR runs now keep forced TCG testing manual-only.
+
+
+### PR #14 CI revalidation checkpoint (2026-12-02)
+The Knowledge Vault branch `feat/local-knowledge-ingestion` now carries the same KVM/TCG-resilient workflow and helper scripts as main. The local shell policy test passed, but a new exact-head Actions run was not observed; this port is not yet emulator/instrumentation verified. PR #14 remains draft and mergeable=false.
+
+
+The latest documentation follow-up includes the December 2 audit and PR #14 CI-fallback port status. Run #184 passed on the prior docs head `31a78800`; the current docs head still requires exact-head CI before merge.
