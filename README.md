@@ -99,3 +99,8 @@ PR [#10](https://github.com/abdulraheemnohri/NEXORA-AI/pull/10) adds downloader 
 
 
 PR [#11](https://github.com/abdulraheemnohri/NEXORA-AI/pull/11) is open as a draft for the permissioned local conversation-search increment. Its exact-head CI and review are release gates; this does not enable model-generated tool calls or establish physical Pixel 6 verification.
+
+
+## Engineering checkpoint — 2026-12-03
+
+The Android CI fallback documentation was reconciled and merged through PR #16 as `780eed40722c92833d1a3900409af735b645fc93`. Its exact-head Actions run #187 passed; main post-merge run #181 passed all configured jobs. The Knowledge Vault branch still requires its own exact-head validation after the KVM/TCG helper port. No physical Pixel 6 inference or offline verification is claimed.
