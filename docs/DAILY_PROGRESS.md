@@ -955,3 +955,40 @@ Run the Android CI workflow and resolve compiler/test failures before expanding 
 - The failure is runner capability, not a reported APK compilation, lint, or JVM test failure. No workflow bypass or software-emulator fallback was introduced.
 - Physical Pixel 6 Gemma inference, offline-after-download, RAM, latency, and thermal verification remain outstanding.
 - PR [#14](https://github.com/abdulraheemnohri/NEXORA-AI/pull/14) remains draft. PR #12 and #13 still overlap `NexoraHome.kt` and `NexoraViewModel.kt`; no merge was attempted.
+
+
+## 2026-12-03 — CI documentation merge and Knowledge Vault branch validation gate
+
+### Repository audit before edits
+- Main was `705def5d31941520047543f2bf95b9a5887cb6bc` before the documentation merge. PR #16's exact-head run [#187](https://github.com/abdulraheemnohri/NEXORA-AI/actions/runs/46738419717) completed successfully on `e0be13c26eeed519a96ce6f22bfc057f74987283`; the four-file documentation diff was reviewed and GitHub reported mergeable. PR #16 was marked ready and squash-merged with expected-head protection as [`780eed4`](https://github.com/abdulraheemnohri/NEXORA-AI/commit/780eed40722c92833d1a3900409af735b645fc93).
+- Current main after merge: `780eed40722c92833d1a3900409af735b645fc93`. Main's last post-merge workflow [#181](https://github.com/abdulraheemnohri/NEXORA-AI/actions/runs/46511376395) succeeded before PR #16; exact-head run #187 passed the PR16 docs change. A post-merge run for commit 780eed4 has not yet been observed.
+- No standalone open issues. Open PRs after PR #16 merge: #1, #4, #12, #13, and #14. PR #1 and #4 remain open and preserved; PR #12/#13/#14 remain separate due overlapping Compose/ViewModel/docs changes.
+- Retrieved all 18 branch refs and exact SHAs via the public Git refs endpoint. All branch refs report unprotected. No branch was deleted or rewritten.
+
+### PR #14 / Knowledge Vault checkpoint
+- PR [#14](https://github.com/abdulraheemnohri/NEXORA-AI/pull/14), branch `feat/local-knowledge-ingestion`, current inspected head `7789b9ec5c36288f207979c4191fa18dfa3deea4` (KVM/TCG policy helper port).
+- PR metadata reports draft, mergeable=false, 23 changed files. Its base SHA predates main's PR #15/PR #16 integrations; current main is one additional docs merge ahead. No exact-head workflow was returned for head 7789b9ec. Earlier KVM failures #171/#172 predate the resilient fallback port and are not treated as validation of this head.
+- Ported fallback helper shell test passed locally on the prior head: accessible character-device decision leaves TCG unset; missing KVM path writes `ANDROID_I_WANT_MY_TCG=yes`. This is helper-policy validation only, not emulator boot or instrumentation.
+
+### Files updated on this PR branch
+- `README.md`: current main/CI checkpoint and honest device-verification boundary.
+- `ROADMAP.md`: current CI state and next merge gate.
+- `docs/ANDROID_CI.md`: full acceleration policy and fallback verification boundaries.
+- `docs/DAILY_PROGRESS.md`: this audit, merge, branch inventory and next steps.
+
+### Tests / CI / device
+- PR #16 run #187: passed on its exact documentation head.
+- Main run #181: passed all configured jobs on main 705def5, before PR #16's documentation merge.
+- PR #14 exact-head CI after this documentation update: pending/not yet observed.
+- Local shell helper test: passed previously on the helper port; no new local Gradle build was possible here.
+- Real Gemma inference, offline-after-download, physical Pixel 6 RAM/latency/thermal verification: not performed.
+
+### Safety and preservation
+- No Android app runtime, dependencies, permissions, model weights, or inference provider changed in this documentation/CI-port increment.
+- No secrets introduced. No force-push, rebase, or merge of PR #14 occurred. PR #1 and #4 remain preserved.
+- Branch deletion is not needed for this work; merged PR #16 branch remains intact because cleanup capability is not exposed.
+
+### Next priority
+- Run exact-head CI on the updated PR #14 branch and inspect emulator/instrumentation logs.
+- Resolve PR #14's divergence from current main using a conflict-reviewed, non-force integration path; do not rewrite unique branch commits.
+- Coordinate PR #12/#13/#14 integration, then prioritize actual Gemma 4 E2B LiteRT-LM download/load/inference and offline/performance verification on physical Pixel 6.
