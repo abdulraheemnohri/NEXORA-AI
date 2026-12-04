@@ -67,3 +67,12 @@ The Knowledge Vault PR branch `feat/local-knowledge-ingestion` (`7789b9ec`) now 
 ## Engineering checkpoint — 2026-12-03
 
 The Android CI fallback documentation was reconciled and merged through PR #16 as `780eed40722c92833d1a3900409af735b645fc93`. Its exact-head Actions run #187 passed; main post-merge run #181 passed all configured jobs. The Knowledge Vault branch still requires its own exact-head validation after the KVM/TCG helper port. No physical Pixel 6 inference or offline verification is claimed.
+
+
+## Knowledge Vault branch revalidation — 2026-12-05
+
+Main head 780eed40722c92833d1a3900409af735b645fc93 passed exact-head Android CI run [#188](https://github.com/abdulraheemnohri/NEXORA-AI/actions/runs/46962161002).
+
+PR [#14](https://github.com/abdulraheemnohri/NEXORA-AI/pull/14) currently points to 58c15aef30ebfdbbb0d8a17344b4b4b2ae4b5cee. Its workflow and both KVM/TCG helper files have the same blob SHAs as main at this audit. The helper policy was run locally from a temporary copy of the fetched source: accessible character device left the TCG variable unset; missing device set ANDROID_I_WANT_MY_TCG=yes. Both shell syntax checks and the policy test passed.
+
+No Actions run was returned for the exact current PR #14 head. Keep the PR draft until its current head passes APK assembly, lint, JVM tests, emulator boot, and API 35 instrumentation. The PR base is behind current main and GitHub reports mergeable=false; resolve conflicts without force-push or loss of unique commits. This checkpoint is not a physical Pixel 6 or Gemma inference result.
