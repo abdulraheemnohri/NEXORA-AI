@@ -76,3 +76,7 @@ Main head 780eed40722c92833d1a3900409af735b645fc93 passed exact-head Android CI 
 PR [#14](https://github.com/abdulraheemnohri/NEXORA-AI/pull/14) currently points to 58c15aef30ebfdbbb0d8a17344b4b4b2ae4b5cee. Its workflow and both KVM/TCG helper files have the same blob SHAs as main at this audit. The helper policy was run locally from a temporary copy of the fetched source: accessible character device left the TCG variable unset; missing device set ANDROID_I_WANT_MY_TCG=yes. Both shell syntax checks and the policy test passed.
 
 No Actions run was returned for the exact current PR #14 head. Keep the PR draft until its current head passes APK assembly, lint, JVM tests, emulator boot, and API 35 instrumentation. The PR base is behind current main and GitHub reports mergeable=false; resolve conflicts without force-push or loss of unique commits. This checkpoint is not a physical Pixel 6 or Gemma inference result.
+
+
+### Contents-API commit trigger limitation — 2026-12-05
+The December 5 documentation commits were created via the connected GitHub Contents API. No Actions run appeared for the resulting PR head in the workflow-run lookup. The available GitHub actions expose GET and rerun operations but not workflow_dispatch, so a new exact-head workflow cannot be started from this session. Do not treat prior run #172 or the local shell test as validation of the current PR head.

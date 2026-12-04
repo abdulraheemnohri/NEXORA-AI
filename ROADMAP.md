@@ -47,3 +47,7 @@ The bounded local vault and explicit one-turn grounding implementation remains o
 - Local helper-policy test passed; no exact-head PR #14 emulator/instrumentation run was returned.
 - GitHub reports the PR unmergeable and its base SHA is older than current main. Do not merge or rewrite its unique commits until conflict review and exact-head CI are complete.
 - Physical Pixel 6 Gemma inference/offline/performance verification remains a release gate.
+
+
+### Post-update state — 2026-12-05
+The Knowledge Vault branch now contains the December 5 documentation update. At the pre-reconciliation checkpoint it was 69 commits ahead and 2 behind main; the latest branch head is the documentation-only follow-up commit. No exact-head Actions run has been observed for these contents-API commits, so the branch remains unvalidated for merge.
