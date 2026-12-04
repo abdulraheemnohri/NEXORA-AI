@@ -104,3 +104,12 @@ PR [#11](https://github.com/abdulraheemnohri/NEXORA-AI/pull/11) is open as a dra
 ## Engineering checkpoint — 2026-12-03
 
 The Android CI fallback documentation was reconciled and merged through PR #16 as `780eed40722c92833d1a3900409af735b645fc93`. Its exact-head Actions run #187 passed; main post-merge run #181 passed all configured jobs. The Knowledge Vault branch still requires its own exact-head validation after the KVM/TCG helper port. No physical Pixel 6 inference or offline verification is claimed.
+
+
+## Engineering checkpoint — 2026-12-05
+
+Main remains at 780eed40722c92833d1a3900409af735b645fc93; its exact-head Android CI run [#188](https://github.com/abdulraheemnohri/NEXORA-AI/actions/runs/46962161002) completed successfully, including APK assembly, lint, JVM tests, KVM/TCG policy, emulator boot, and API 35 instrumentation.
+
+The Knowledge Vault draft PR [#14](https://github.com/abdulraheemnohri/NEXORA-AI/pull/14) is currently at 58c15aef30ebfdbbb0d8a17344b4b4b2ae4b5cee. The KVM/TCG-resilient workflow and helper scripts are byte-identical to main at the inspected file blobs. A local shell policy test passed for accessible and missing KVM cases. No exact-head Actions run was returned for the current PR head, so this is not emulator or instrumentation verification.
+
+PR #14 remains draft and GitHub reports it unmergeable; its base SHA predates current main. Preserve its unique commits and resolve the divergence through a reviewed, non-force integration path. Physical Pixel 6 inference, offline operation, and performance remain unverified.
