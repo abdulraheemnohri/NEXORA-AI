@@ -36,3 +36,14 @@
 PR #16 documentation update merged into main as [`780eed4`](https://github.com/abdulraheemnohri/NEXORA-AI/commit/780eed40722c92833d1a3900409af735b645fc93) after exact-head run [#187](https://github.com/abdulraheemnohri/NEXORA-AI/actions/runs/46738419717) passed. Main's last completed CI [#181](https://github.com/abdulraheemnohri/NEXORA-AI/actions/runs/46511376395) passed on prior main head 705def5; post-merge CI for 780eed4 remains to be observed.
 
 PR #14's KVM/TCG helper port is present at inspected head 7789b9ec, but no exact-head workflow was returned for that commit. The branch remains draft and mergeable=false; earlier KVM-preflight failures predate the fallback port. Next gate is exact-head emulator/instrumentation CI, then a conflict-reviewed non-force integration with current main. Physical Pixel 6 Gemma inference/offline/performance remains unverified.
+
+
+## Knowledge Vault integration gate — 2026-12-05
+
+The bounded local vault and explicit one-turn grounding implementation remains on draft PR [#14](https://github.com/abdulraheemnohri/NEXORA-AI/pull/14), head 58c15aef30ebfdbbb0d8a17344b4b4b2ae4b5cee.
+
+- Main 780eed4 exact-head Android CI run [#188](https://github.com/abdulraheemnohri/NEXORA-AI/actions/runs/46962161002) passed all configured checks.
+- The PR's workflow and KVM/TCG helper blobs match main at the inspected revisions.
+- Local helper-policy test passed; no exact-head PR #14 emulator/instrumentation run was returned.
+- GitHub reports the PR unmergeable and its base SHA is older than current main. Do not merge or rewrite its unique commits until conflict review and exact-head CI are complete.
+- Physical Pixel 6 Gemma inference/offline/performance verification remains a release gate.
